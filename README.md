@@ -1,6 +1,6 @@
 # 0P0L
 
-Modular network mapping & interactive CLI layout (standalone from N0wMI 0SINT).
+Modular network mapping & multi-provider AI CLI (standalone from N0wMI 0SINT).
 
 ## Installation
 
@@ -27,62 +27,46 @@ sudo dnf install -y git python3
 ## Clone & Setup
 
 ~~~bash
-git clone https://github.com/INNA6i9/0P0L-.git
-~~~
-
-~~~bash
+git clone [https://github.com/INNA6i9/0P0L-.git](https://github.com/INNA6i9/0P0L-.git)
 cd 0P0L-
 chmod +x install.sh run.sh
 ./install.sh
 export PATH="$HOME/.local/bin:$PATH"
 ~~~
 
-## CLI Run Commands
+## Run 0P0L AI CLI
 
-### Interactive Mode (Gemini CLI style)
+Start interactive AI CLI (first run asks for **Google Gemini**, **OpenAI**, **DeepSeek**, or **Groq** API key):
 ~~~bash
 0p0l
 ~~~
+or:
+~~~bash
+0p0l cli
+~~~
 
-### One-Shot Commands
+### Utility Commands
 ~~~bash
 0p0l -v
-~~~
-
-~~~bash
 0p0l help
-~~~
-
-~~~bash
 0p0l info
-~~~
-
-~~~bash
 0p0l ip 127.0.0.1
-~~~
-
-~~~bash
-0p0l api set https://api.example.com YOUR_API_KEY
-~~~
-
-~~~bash
 0p0l api status
-~~~
-
-~~~bash
-0p0l api call v1/status
-~~~
-
-~~~bash
 0p0l api clear
-~~~
-
-~~~bash
 python3 src/cli.py
 ~~~
+
+### Inside CLI Session
+* Type any prompt in any language to chat, generate code, or build tools.
+* `/provider` — switch provider (Gemini / OpenAI / DeepSeek / Groq) or API key.
+* `/write <path> <content>` — create a tool/code file.
+* `/apply` — write `file:path` code blocks from the last AI reply.
+* `/ip <ip>` — validate IP & allowlist scope.
+* `/clear` — clear screen & chat history.
+* `/exit` — quit CLI.
 
 ## Developer
 
 * **Maker / Dev:** YIIB6I9 (Alias: Cqcpzxllc N0Y0N)
 * **Company:** 0SINT C0DEX-INDU 6-I-9 INDUSTRY'S
-* **Repository:** `https://github.com/INNA6i9/0P0L-.git`
+* **Repository:** `[https://github.com/INNA6i9/0P0L-.git](https://github.com/INNA6i9/0P0L-.git)`
