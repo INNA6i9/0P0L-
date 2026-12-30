@@ -13,7 +13,7 @@
  ██║   ██║██╔═══╝ ████╔╝██║██║
  ╚██████╔╝██║     ╚██████╔╝███████╗
   ╚═════╝ ╚═╝      ╚═════╝ ╚══════╝
-  [0P0L AI CLI // gemini-3.5-flash-lite] — /provider /write /apply /ip /exit
+  [0P0L AI CLI // 0SINT C0DEX-INDU [6-I-9] INDUSTRY'S] — /provider /write /apply /ip /exit
 ```
 
 </div>
