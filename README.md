@@ -27,7 +27,7 @@ sudo dnf install -y git python3
 ## Clone & Setup
 
 ~~~bash
-git clone [https://github.com/INNA6i9/0P0L-.git](https://github.com/INNA6i9/0P0L-.git)
+git clone https://github.com/INNA6i9/0P0L-.git
 ~~~
 
 ~~~bash
