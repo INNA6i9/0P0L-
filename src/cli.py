@@ -1,11 +1,19 @@
 import sys
+import json
+import urllib.request
+import urllib.error
+from pathlib import Path
+from scope import classify_ip, is_in_scope
 
-VERSION = "0.1.0-skeleton"
+VERSION = "0.2.0"
 
-GREEN = "\033[92m"
-CYAN = "\033[96m"
+RED = "\033[91m"
 BOLD = "\033[1m"
+DIM = "\033[2m"
 RESET = "\033[0m"
+
+CONFIG_DIR = Path.home() / ".config" / "0p0l"
+API_CONFIG_FILE = CONFIG_DIR / "api.json"
 
 BANNER = r"""
   ██████╗ ██████╗  ██████╗ ██╗     
@@ -16,49 +24,142 @@ BANNER = r"""
   ╚═════╝ ╚═╝      ╚═════╝ ╚══════╝
 """
 
+def print_banner():
+    print(f"{RED}{BOLD}{BANNER}{RESET}")
+
+def load_api_config() -> dict:
+    if not API_CONFIG_FILE.exists():
+        return {}
+    try:
+        return json.loads(API_CONFIG_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+def save_api_config(endpoint: str, api_key: str):
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    data = {"endpoint": endpoint.rstrip("/"), "api_key": api_key}
+    API_CONFIG_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
 def show_info():
-    print(f"{GREEN}{BOLD}{BANNER}{RESET}")
-    print(f"{CYAN}0P0L - Modular Network Mapping CLI Layout{RESET}")
-    print("Developer : INNA6i9")
-    print("Repository: https://github.com/INNA6i9/0P0L-.git")
-    print("Version   : " + VERSION)
+    print_banner()
+    print(f"{RED}{BOLD}0P0L - Modular Network Mapping & CLI Layout{RESET}")
+    print(f"{RED}Maker / Dev : YIIB6I9 (Alias: Cqcpzxllc N0Y0N){RESET}")
+    print(f"{RED}Company     : 0SINT C0DEX-INDU 6-I-9 INDUSTRY'S{RESET}")
+    print(f"{RED}Repository  : https://github.com/INNA6i9/0P0L-.git{RESET}")
+    print(f"{RED}Version     : {VERSION}{RESET}")
 
 def show_help():
-    print(f"{GREEN}{BOLD}{BANNER}{RESET}")
-    print(f"{CYAN}Usage:{RESET}")
-    print("  0p0l              Show banner & menu")
-    print("  0p0l -v           Show version")
-    print("  0p0l help         Show this help message")
-    print("  0p0l info         Show developer & project info")
-    print("  python3 src/cli.py")
+    print_banner()
+    print(f"{RED}{BOLD}0P0L CLI Commands:{RESET}")
+    print(f"  {RED}0p0l{RESET}                           Show banner only")
+    print(f"  {RED}0p0l -v{RESET}                        Show version")
+    print(f"  {RED}0p0l help{RESET}                      Show this help menu")
+    print(f"  {RED}0p0l info{RESET}                      Show developer & company info")
+    print(f"  {RED}0p0l ip <ip_address>{RESET}           Validate IP & check allowlist scope")
+    print(f"  {RED}0p0l api set <url> <key>{RESET}       Save your own API endpoint & key")
+    print(f"  {RED}0p0l api status{RESET}                Check saved API configuration")
+    print(f"  {RED}0p0l api call <path>{RESET}           Send GET request using your API key")
+    print(f"  {RED}0p0l api clear{RESET}                 Remove saved API configuration")
 
-def show_menu():
-    print(f"{GREEN}{BOLD}{BANNER}{RESET}")
-    print("[1] Developer & Tool Info")
-    print("[2] Help Commands")
-    print("[0] Exit")
-    choice = input("Select [0-2]: ").strip()
-    if choice == "1":
-        show_info()
-    elif choice == "2":
-        show_help()
+def handle_ip(args):
+    if not args:
+        print(f"{RED}Usage: 0p0l ip <ip_address>{RESET}")
+        return
+    target = args[0]
+    print_banner()
+    allowed, reason = is_in_scope(target)
+    print(f"{RED}{BOLD}[ IP CHECK ]{RESET}")
+    print(f"  Target   : {target}")
+    print(f"  In Scope : {allowed} ({reason})")
+    try:
+        meta = classify_ip(target)
+        print(f"  Version  : {meta['version']}")
+        print(f"  Private  : {meta['is_private']}")
+        print(f"  Loopback : {meta['is_loopback']}")
+    except ValueError:
+        print(f"  {RED}Error    : Invalid IP format{RESET}")
+
+def handle_api(args):
+    if not args:
+        print(f"{RED}Usage: 0p0l api <set|status|call|clear>{RESET}")
+        return
+    sub = args[0]
+
+    if sub == "set":
+        if len(args) < 3:
+            print(f"{RED}Usage: 0p0l api set <base_url> <your_api_key>{RESET}")
+            return
+        save_api_config(args[1], args[2])
+        print(f"{RED}[OK] Your API config saved to {API_CONFIG_FILE}{RESET}")
+
+    elif sub == "status":
+        cfg = load_api_config()
+        if not cfg:
+            print(f"{RED}[!] No API configured yet. Use: 0p0l api set <url> <key>{RESET}")
+            return
+        masked = cfg.get("api_key", "")
+        masked = (masked[:4] + "****" + masked[-2:]) if len(masked) > 6 else "****"
+        print(f"{RED}{BOLD}[ API STATUS ]{RESET}")
+        print(f"  Endpoint : {cfg.get('endpoint')}")
+        print(f"  API Key  : {masked}")
+
+    elif sub == "call":
+        cfg = load_api_config()
+        if not cfg:
+            print(f"{RED}[!] No API configured. Run: 0p0l api set <url> <key>{RESET}")
+            return
+        path = args[1] if len(args) > 1 else ""
+        url = cfg["endpoint"] + ("/" + path.lstrip("/") if path else "")
+        req = urllib.request.Request(
+            url,
+            headers={
+                "Authorization": f"Bearer {cfg['api_key']}",
+                "User-Agent": f"0P0L-CLI/{VERSION}",
+            },
+        )
+        print_banner()
+        print(f"{RED}{BOLD}[ API REQUEST ]{RESET} {url}\n")
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                body = resp.read().decode("utf-8", errors="replace")
+                print(body)
+        except urllib.error.HTTPError as e:
+            print(f"{RED}HTTP Error {e.code}: {e.reason}{RESET}")
+        except Exception as e:
+            print(f"{RED}Request failed: {e}{RESET}")
+
+    elif sub == "clear":
+        if API_CONFIG_FILE.exists():
+            API_CONFIG_FILE.unlink()
+            print(f"{RED}[OK] Saved API configuration removed.{RESET}")
+        else:
+            print(f"{RED}[!] Nothing to clear.{RESET}")
+
+    else:
+        print(f"{RED}Unknown api subcommand: {sub}{RESET}")
+        print(f"{DIM}Use: set | status | call | clear{RESET}")
 
 def main():
     args = sys.argv[1:]
     if not args:
-        show_menu()
+        # শুধু 0P0L ব্যানার দেখাবে, কোনো মেনু আসবে না
+        print_banner()
         return
 
     cmd = args[0]
     if cmd in ("-v", "--version"):
-        print(f"{GREEN}0P0L {VERSION}{RESET}")
+        print(f"{RED}0P0L {VERSION}{RESET}")
     elif cmd in ("help", "-h", "--help"):
         show_help()
     elif cmd == "info":
         show_info()
+    elif cmd == "ip":
+        handle_ip(args[1:])
+    elif cmd == "api":
+        handle_api(args[1:])
     else:
-        print(f"Unknown command: {cmd}")
-        show_help()
+        print(f"{RED}Unknown command: {cmd}{RESET}")
+        print("Run '0p0l help' to see available commands.")
 
 if __name__ == "__main__":
     main()
