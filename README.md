@@ -1,18 +1,18 @@
 # 0P0L
 
-Modular network mapping CLI layout (separate from N0wMI 0SINT).
+Modular Network Mapping CLI & Interactive Terminal Layout.
+Platforms: Termux, Kali/Debian/Ubuntu, Arch/Manjaro, Fedora.
 
-## Installation
-
-### One-line install (Linux / Termux)
-curl -fsSL https://raw.githubusercontent.com/INNA6i9/0P0L-/main/install.sh | bash
-
-### Step-by-step install
-git clone https://github.com/INNA6i9/0P0L-.git
-cd 0P0L-
-chmod +x install.sh run.sh
+## Install
+Run the installer script from this repository:
 ./install.sh
 
-## Basic commands
+## Commands
 0p0l -v
-./run.sh
+0p0l help
+0p0l info
+python3 src/cli.py
+
+## Developer
+Maintainer: INNA6i9
+Repo: INNA6i9/0P0L-
