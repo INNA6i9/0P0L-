@@ -2,6 +2,11 @@ import sys
 
 VERSION = "0.1.0-skeleton"
 
+GREEN = "\033[92m"
+CYAN = "\033[96m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
 BANNER = r"""
   ██████╗ ██████╗  ██████╗ ██╗     
  ██╔═████╗██╔══██╗██╔═████╗██║     
@@ -12,15 +17,15 @@ BANNER = r"""
 """
 
 def show_info():
-    print(BANNER)
-    print("0P0L - Modular Network Mapping CLI Layout")
+    print(f"{GREEN}{BOLD}{BANNER}{RESET}")
+    print(f"{CYAN}0P0L - Modular Network Mapping CLI Layout{RESET}")
     print("Developer : INNA6i9")
     print("Repository: https://github.com/INNA6i9/0P0L-.git")
     print("Version   : " + VERSION)
 
 def show_help():
-    print(BANNER)
-    print("Usage:")
+    print(f"{GREEN}{BOLD}{BANNER}{RESET}")
+    print(f"{CYAN}Usage:{RESET}")
     print("  0p0l              Show banner & menu")
     print("  0p0l -v           Show version")
     print("  0p0l help         Show this help message")
@@ -28,7 +33,7 @@ def show_help():
     print("  python3 src/cli.py")
 
 def show_menu():
-    print(BANNER)
+    print(f"{GREEN}{BOLD}{BANNER}{RESET}")
     print("[1] Developer & Tool Info")
     print("[2] Help Commands")
     print("[0] Exit")
@@ -46,7 +51,7 @@ def main():
 
     cmd = args[0]
     if cmd in ("-v", "--version"):
-        print(f"0P0L {VERSION}")
+        print(f"{GREEN}0P0L {VERSION}{RESET}")
     elif cmd in ("help", "-h", "--help"):
         show_help()
     elif cmd == "info":
