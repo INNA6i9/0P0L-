@@ -1,3 +1,27 @@
+
+def _handle_ip_command(arg: str) -> str:
+    from src.net_diag import tcp_connect_check, run_nmap_authorized, validate_target
+    import json
+
+    parts = arg.strip().split()
+    if not parts:
+        return "Usage: /ip <host|ip|cidr> [--json] [--nmap]"
+    target = parts[0]
+    as_json = "--json" in parts
+    use_nmap = "--nmap" in parts
+    try:
+        safe_target = validate_target(target)
+        if use_nmap:
+            return run_nmap_authorized(safe_target)
+        ports = [21, 22, 53, 80, 443, 8080]
+        result = tcp_connect_check(safe_target, ports)
+        if as_json:
+            return json.dumps(result, indent=2)
+        open_str = ", ".join(map(str, result["open_ports"])) or "none"
+        return f"Target: {result['target']} ({result['ip']}) | Open ports: {open_str}"
+    except Exception as exc:
+        return f"IP check error: {exc}"
+
 import sys
 import os
 import re
