@@ -20,7 +20,7 @@ API_CONFIG_FILE = CONFIG_DIR / "api.json"
 WORKSPACE_DIR = Path.cwd()
 
 PROVIDERS = {
-    "1": ("gemini", "Google Gemini", "gemini-2.5-flash"),
+    "1": ("gemini", "Google Gemini", "gemini-3.5-flash-lite"),
     "2": ("openai", "OpenAI", "gpt-4o-mini"),
     "3": ("deepseek", "DeepSeek", "deepseek-chat"),
     "4": ("groq", "Groq", "llama-3.3-70b-versatile"),
@@ -101,13 +101,14 @@ def _http_json(url: str, payload: dict, headers: dict, timeout: int = 45) -> dic
 
 def call_ai(cfg: dict, messages: list[dict]) -> str:
     provider = cfg.get("provider", "gemini")
-    model = cfg.get("model") or dict((v[0], v[2]) for v in PROVIDERS.values()).get(provider, "gemini-2.5-flash")
+    model = cfg.get("model") or dict((v[0], v[2]) for v in PROVIDERS.values()).get(provider, "gemini-3.5-flash-lite")
     api_key = (cfg.get("keys") or {}).get(provider) or cfg.get("api_key", "")
     if not api_key:
         raise RuntimeError(f"No API key saved for {provider}. Run /provider to set it.")
 
     if provider == "gemini":
-        url = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model}:generateContent?key={api_key}"
+        model = (model or "gemini-3.5-flash-lite").strip().strip("[]")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key.strip()}"
         contents = []
         for m in messages:
             role = "model" if m["role"] == "assistant" else "user"
@@ -122,9 +123,9 @@ def call_ai(cfg: dict, messages: list[dict]) -> str:
         return "".join(p.get("text", "") for p in parts).strip() or "(Empty response)"
 
     endpoints = {
-        "openai": "[https://api.openai.com/v1/chat/completions](https://api.openai.com/v1/chat/completions)",
-        "deepseek": "[https://api.deepseek.com/chat/completions](https://api.deepseek.com/chat/completions)",
-        "groq": "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)",
+        "openai": "https://api.openai.com/v1/chat/completions",
+        "deepseek": "https://api.deepseek.com/chat/completions",
+        "groq": "https://api.groq.com/openai/v1/chat/completions",
     }
     url = endpoints.get(provider, cfg.get("endpoint", "").rstrip("/") + "/chat/completions")
     payload = {
@@ -155,7 +156,7 @@ def show_info():
     print(f"{RED}{BOLD}0P0L - Modular Network Mapping & AI CLI{RESET}")
     print(f"{RED}Maker / Dev : YIIB6I9 (Alias: Cqcpzxllc N0Y0N){RESET}")
     print(f"{RED}Company     : 0SINT C0DEX-INDU 6-I-9 INDUSTRY'S{RESET}")
-    print(f"{RED}Repository  : [https://github.com/INNA6i9/0P0L-.git](https://github.com/INNA6i9/0P0L-.git){RESET}")
+    print(f"{RED}Repository  : https://github.com/INNA6i9/0P0L-.git{RESET}")
     print(f"{RED}Version     : {VERSION}{RESET}")
 
 def show_help():
