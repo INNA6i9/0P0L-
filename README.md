@@ -1,6 +1,6 @@
 # 0P0L
 
-Modular network mapping CLI layout (standalone from N0wMI 0SINT).
+Modular network mapping & interactive CLI layout (standalone from N0wMI 0SINT).
 
 ## Installation
 
@@ -34,10 +34,17 @@ git clone https://github.com/INNA6i9/0P0L-.git
 cd 0P0L-
 chmod +x install.sh run.sh
 ./install.sh
+export PATH="$HOME/.local/bin:$PATH"
 ~~~
 
-## Commands
+## CLI Run Commands
 
+### Interactive Mode (Gemini CLI style)
+~~~bash
+0p0l
+~~~
+
+### One-Shot Commands
 ~~~bash
 0p0l -v
 ~~~
@@ -51,21 +58,31 @@ chmod +x install.sh run.sh
 ~~~
 
 ~~~bash
-python3 src/cli.py
+0p0l ip 127.0.0.1
 ~~~
 
-## Options
+~~~bash
+0p0l api set https://api.example.com YOUR_API_KEY
+~~~
 
-~~~text
-usage: 0p0l [-v] [help] [info]
+~~~bash
+0p0l api status
+~~~
 
-options:
-  -v, --version   Show version
-  help, -h        Show help message
-  info            Show developer & repository info
+~~~bash
+0p0l api call v1/status
+~~~
+
+~~~bash
+0p0l api clear
+~~~
+
+~~~bash
+python3 src/cli.py
 ~~~
 
 ## Developer
 
-* Maintainer: INNA6i9
-* Repository: INNA6i9/0P0L-
+* **Maker / Dev:** YIIB6I9 (Alias: Cqcpzxllc N0Y0N)
+* **Company:** 0SINT C0DEX-INDU 6-I-9 INDUSTRY'S
+* **Repository:** `https://github.com/INNA6i9/0P0L-.git`

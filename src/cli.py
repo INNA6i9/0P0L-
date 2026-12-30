@@ -1,11 +1,12 @@
 import sys
 import json
+import shlex
 import urllib.request
 import urllib.error
 from pathlib import Path
 from scope import classify_ip, is_in_scope
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 RED = "\033[91m"
 BOLD = "\033[1m"
@@ -51,7 +52,7 @@ def show_info():
 def show_help():
     print_banner()
     print(f"{RED}{BOLD}0P0L CLI Commands:{RESET}")
-    print(f"  {RED}0p0l{RESET}                           Show banner only")
+    print(f"  {RED}0p0l{RESET}                           Launch interactive 0P0L CLI")
     print(f"  {RED}0p0l -v{RESET}                        Show version")
     print(f"  {RED}0p0l help{RESET}                      Show this help menu")
     print(f"  {RED}0p0l info{RESET}                      Show developer & company info")
@@ -60,13 +61,14 @@ def show_help():
     print(f"  {RED}0p0l api status{RESET}                Check saved API configuration")
     print(f"  {RED}0p0l api call <path>{RESET}           Send GET request using your API key")
     print(f"  {RED}0p0l api clear{RESET}                 Remove saved API configuration")
+    print(f"\n{RED}{BOLD}Interactive Session Commands:{RESET}")
+    print(f"  {RED}/help{RESET}, {RED}/info{RESET}, {RED}/ip <ip>{RESET}, {RED}/api ...{RESET}, {RED}/clear{RESET}, {RED}/exit{RESET}")
 
 def handle_ip(args):
     if not args:
         print(f"{RED}Usage: 0p0l ip <ip_address>{RESET}")
         return
     target = args[0]
-    print_banner()
     allowed, reason = is_in_scope(target)
     print(f"{RED}{BOLD}[ IP CHECK ]{RESET}")
     print(f"  Target   : {target}")
@@ -117,7 +119,6 @@ def handle_api(args):
                 "User-Agent": f"0P0L-CLI/{VERSION}",
             },
         )
-        print_banner()
         print(f"{RED}{BOLD}[ API REQUEST ]{RESET} {url}\n")
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
@@ -139,27 +140,59 @@ def handle_api(args):
         print(f"{RED}Unknown api subcommand: {sub}{RESET}")
         print(f"{DIM}Use: set | status | call | clear{RESET}")
 
-def main():
-    args = sys.argv[1:]
+def execute_command(args: list[str]) -> bool:
+    """Returns False if the session should exit."""
     if not args:
-        # শুধু 0P0L ব্যানার দেখাবে, কোনো মেনু আসবে না
-        print_banner()
-        return
+        return True
 
-    cmd = args[0]
-    if cmd in ("-v", "--version"):
+    cmd = args[0].lstrip("/").lower()
+    rest = args[1:]
+
+    if cmd in ("exit", "quit", "q"):
+        return False
+    if cmd == "clear":
+        print("\033[2J\033[H", end="")
+        print_banner()
+    elif cmd in ("-v", "--version", "version"):
         print(f"{RED}0P0L {VERSION}{RESET}")
     elif cmd in ("help", "-h", "--help"):
         show_help()
     elif cmd == "info":
         show_info()
     elif cmd == "ip":
-        handle_ip(args[1:])
+        handle_ip(rest)
     elif cmd == "api":
-        handle_api(args[1:])
+        handle_api(rest)
     else:
-        print(f"{RED}Unknown command: {cmd}{RESET}")
-        print("Run '0p0l help' to see available commands.")
+        print(f"{RED}Unknown command: {args[0]}{RESET}")
+        print("Type /help to see available commands.")
+    return True
+
+def run_interactive():
+    print_banner()
+    print(f"{RED}{BOLD}0P0L Interactive CLI{RESET} {DIM}(type /help for commands, /exit to quit){RESET}\n")
+    while True:
+        try:
+            line = input(f"{RED}{BOLD}0p0l>{RESET} ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print(f"\n{RED}Exiting 0P0L CLI.{RESET}")
+            break
+        if not line:
+            continue
+        try:
+            parts = shlex.split(line)
+        except ValueError as e:
+            print(f"{RED}Parse error: {e}{RESET}")
+            continue
+        if not execute_command(parts):
+            break
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        run_interactive()
+        return
+    execute_command(args)
 
 if __name__ == "__main__":
     main()
