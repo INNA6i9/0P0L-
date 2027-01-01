@@ -1,6 +1,13 @@
+
+
+
+
+
+
+
 <div align="center">
 
-# 🔴 0P0L AI CLI
+# 🐬 0P0L AI CLI
 
 ### Multi-Provider Interactive AI Terminal • Modular Diagnostics • Authorized Network Intelligence
 
@@ -15,6 +22,13 @@
   ╚═════╝ ╚═╝      ╚═════╝ ╚══════╝
   [0P0L AI CLI // 0SINT C0DEX-INDU [6-I-9] INDUSTRY'S] — /provider /write /apply /ip /exit
 ```
+  <p align="center">
+      <img src="https://media4.giphy.com/media/OLPQ6z2hlHmwFc4Hso/giphy.gif" width="230" />
+          <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWI5OGp5ZmRhN3A1cGJuNWI1emc0OXJkN2VjMDE0bDI1czVjcWN2eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/6OrCT1jVbonHG/giphy.gif" width="370" />
+          </p>
+
+          ---
+
 
 </div>
 
